@@ -50,6 +50,29 @@ def compute_metrics(raw):
     return par[cols].sort_values(["n", "p"]).reset_index(drop=True)
 
 
+def isoefficiency_report(m, target=0.6):
+    """Bonus: problem size needed to keep E >= target for each p.
+    Uses the smallest measured n that reaches the target; otherwise extrapolates assuming
+    overhead stays roughly fixed while T_S grows linearly with n (E = 1 / (1 + T_o/T_S))."""
+    lines = [f"\nBonus - problem size needed to keep E >= {target} as p doubles:"]
+    for p in sorted(m.p.unique()):
+        if p == 1:
+            continue
+        sub = m[m.p == p].sort_values("n")
+        ok = sub[sub.efficiency >= target]
+        if len(ok):
+            lines.append(f"  p={p}: reached at n = {int(ok.n.iloc[0]):,} (measured)")
+        else:
+            last = sub.iloc[-1]
+            if last.overhead <= 0:
+                est = last.n
+            else:
+                need_ratio = (1 / target) - 1                   # T_o / T_S must be <= this
+                est = last.n * (last.overhead / last.T_S) / need_ratio
+            lines.append(f"  p={p}: not reached up to n = {int(last.n):,}; estimated n ~ {est:,.0f} (extrapolated)")
+    return "\n".join(lines)
+
+
 def main():
     raw = pd.read_csv(RAW_CSV)
     m = compute_metrics(raw)
@@ -62,6 +85,7 @@ def main():
         "speedup": "{:.3f}".format, "efficiency": "{:.3f}".format,
         "cost": "{:.4f}".format, "overhead": "{:.4f}".format,
         "serial_fraction": lambda v: "   n/a" if pd.isna(v) else f"{v:.4f}"}))
+    print(isoefficiency_report(m, target=0.6))
     print(f"\nSaved metrics -> {METRICS_CSV}")
 
 
