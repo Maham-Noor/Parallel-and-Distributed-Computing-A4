@@ -91,5 +91,9 @@ def main():
 
     run_experiments(sizes, PROCS, repeats, RAW_CSV)
 
+    import metrics, plot                 # Part B and Part C, run automatically
+    metrics.main()
+    plot.main()
+
 if __name__ == "__main__":      # required for multiprocessing on Windows/macOS
     main()
