@@ -3,6 +3,7 @@
 import sys
 import time
 from pathlib import Path
+from multiprocessing import Pool
 
 import numpy as np
 
@@ -29,7 +30,14 @@ def serial_pi(n, seed=12345):
     """Serial baseline (T_S): vectorised NumPy, single process, no pool overhead."""
     return 4.0 * count_inside((n, seed)) / n
 
+def parallel_pi(pool, n, p, seed=12345):
+    """Parallel version: split n samples over p workers, each with an independent RNG stream."""
+    base, rem = divmod(n, p)
+    seeds = np.random.SeedSequence(seed).spawn(p)       # independent seeds -> no correlated streams
+    tasks = [(base + (1 if i < rem else 0), seeds[i]) for i in range(p)]
+    return 4.0 * sum(pool.map(count_inside, tasks)) / n
+
 
 if __name__ == "__main__":
-    t0 = time.perf_counter()
-    print(serial_pi(10**6), time.perf_counter() - t0)
+    with Pool(2) as pool:
+        print(parallel_pi(pool, 10**6, 2))
