@@ -57,6 +57,15 @@ def main():
         fig.tight_layout()
         fig.savefig(FIG_DIR / name, dpi=150)
         plt.close(fig)
+        
+    fig, axes = plt.subplots(2, 2, figsize=(13, 10))    # one dashboard with all four
+    for ax, (_, fn) in zip(axes.ravel(), PLOTS):
+        fn(ax, m)
+    fig.suptitle("Monte-Carlo pi - parallel performance dashboard", fontsize=15)
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "dashboard.png", dpi=150)
+    plt.close(fig)
+
     print(f"Saved figures -> {FIG_DIR}")
 
 
