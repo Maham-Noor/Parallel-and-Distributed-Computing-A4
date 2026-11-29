@@ -26,15 +26,24 @@ def plot_time(ax, m):
     _lines(ax, m, "T_P", "Execution time vs. number of processes", "Parallel time T_P (seconds, log scale)", logy=True)
     ax.legend()
 
+def plot_speedup(ax, m):
+    _lines(ax, m, "speedup", "Speedup vs. number of processes", "Speedup S = T_S / T_P (dimensionless)")
+    ps = sorted(m.p.unique())
+    ax.plot(ps, ps, "k--", label="Ideal linear speedup (S = p)")
+    ax.legend()
+
+PLOTS = [("time_vs_p.png", plot_time), ("speedup_vs_p.png", plot_speedup)]
+
 
 def main():
     m = pd.read_csv(METRICS_CSV)
     FIG_DIR.mkdir(exist_ok=True)
-    fig, ax = plt.subplots(figsize=(7, 5))
-    plot_time(ax, m)
-    fig.tight_layout()
-    fig.savefig(FIG_DIR / "time_vs_p.png", dpi=150)
-    plt.close(fig)
+    for name, fn in PLOTS:
+        fig, ax = plt.subplots(figsize=(7, 5))
+        fn(ax, m)
+        fig.tight_layout()
+        fig.savefig(FIG_DIR / name, dpi=150)
+        plt.close(fig)
     print(f"Saved figures -> {FIG_DIR}")
 
 
