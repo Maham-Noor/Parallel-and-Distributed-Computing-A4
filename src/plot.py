@@ -32,7 +32,20 @@ def plot_speedup(ax, m):
     ax.plot(ps, ps, "k--", label="Ideal linear speedup (S = p)")
     ax.legend()
 
-PLOTS = [("time_vs_p.png", plot_time), ("speedup_vs_p.png", plot_speedup)]
+def plot_eff(ax, m):
+    _lines(ax, m, "efficiency", "Efficiency vs. number of processes", "Efficiency E = S / p (dimensionless)")
+    ax.axhline(1.0, color="gray", ls=":", label="Ideal (E = 1)")
+    ax.legend()
+
+
+def plot_overhead(ax, m):
+    _lines(ax, m, "overhead", "Total overhead vs. number of processes", "Total overhead T_o = p*T_P - T_S (seconds)")
+    ax.axhline(0, color="gray", ls=":", label="No overhead")
+    ax.legend()
+
+
+PLOTS = [("time_vs_p.png", plot_time), ("speedup_vs_p.png", plot_speedup),
+         ("efficiency_vs_p.png", plot_eff), ("overhead_vs_p.png", plot_overhead)]
 
 
 def main():
