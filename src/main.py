@@ -4,6 +4,7 @@ import sys
 import time
 import csv
 import statistics
+import argparse
 from pathlib import Path
 from multiprocessing import Pool
 
@@ -82,8 +83,13 @@ def run_experiments(sizes, procs, repeats, out_csv):
 
 
 def main():
-    run_experiments(SIZES, PROCS, REPEATS, RAW_CSV)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--quick", action="store_true", help="tiny problem sizes for a fast smoke test")
+    args = ap.parse_args()
+    sizes = [10**4, 10**5, 10**6] if args.quick else SIZES
+    repeats = 3 if args.quick else REPEATS
 
+    run_experiments(sizes, PROCS, repeats, RAW_CSV)
 
 if __name__ == "__main__":      # required for multiprocessing on Windows/macOS
     main()
